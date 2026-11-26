@@ -1,0 +1,40 @@
+
+# Environment variables and secrets
+.env
+.env.*
+!.env.example
+
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+
+# Virtual environment
+.venv/
+venv/
+env/
+
+# Database
+*.sqlite3
+*.db
+
+# Private data
+private/
+confidential/
+production_data/
+backups/
+project-secrets/
+
+# Uploaded files and logs
+media/
+logs/
+*.log
+
+# Security keys and certificates
+*.pem
+*.key
+*.p12
+
+# IDE
+.idea/
+.vscode/

@@ -1,0 +1,14 @@
+
+.env
+.env.*
+*.pem
+*.key
+*.p12
+
+private/
+confidential/
+production_data/
+project-secrets/
+backups/
+media/
+logs/

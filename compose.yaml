@@ -1,0 +1,121 @@
+
+services:
+  web:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      target: development
+
+    init: true
+
+    ports:
+      - "127.0.0.1:8000:8000"
+
+    environment:
+      DJANGO_DEBUG: "True"
+      SECRET_KEY_FILE: /run/secrets/django_secret_key
+      DB_NAME: silent_geometry
+      DB_USER: silent_geometry_app
+      DB_PASSWORD_FILE: /run/secrets/mysql_app_password
+      DB_HOST: db
+      DB_PORT: "3306"
+
+    secrets:
+      - django_secret_key
+      - mysql_app_password
+
+    volumes:
+      - .:/app
+      - media_data:/app/media
+
+    tmpfs:
+      - /tmp
+
+    depends_on:
+      db:
+        condition: service_healthy
+
+    networks:
+      - app_network
+
+    security_opt:
+      - no-new-privileges:true
+
+    cap_drop:
+      - ALL
+
+  db:
+    image: mysql:8.4
+    restart: unless-stopped
+
+    environment:
+      MYSQL_DATABASE: silent_geometry
+      MYSQL_USER: silent_geometry_app
+      MYSQL_PASSWORD_FILE: /run/secrets/mysql_app_password
+      MYSQL_ROOT_PASSWORD_FILE: /run/secrets/mysql_root_password
+
+    secrets:
+      - mysql_app_password
+      - mysql_root_password
+
+    volumes:
+      - mysql_data:/var/lib/mysql
+
+    networks:
+      - app_network
+
+    healthcheck:
+      test:
+        - CMD
+        - mysqladmin
+        - ping
+        - -h
+        - 127.0.0.1
+        - --silent
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 30s
+
+  phpmyadmin:
+    image: phpmyadmin:5-apache
+
+    profiles:
+      - tools
+
+    restart: unless-stopped
+
+    environment:
+      PMA_HOST: db
+      PMA_PORT: 3306
+
+    ports:
+      - "127.0.0.1:8080:80"
+
+    depends_on:
+      db:
+        condition: service_healthy
+
+    networks:
+      - app_network
+
+volumes:
+  mysql_data:
+    name: silent_geometry_mysql_data
+
+  media_data:
+    name: silent_geometry_media_data
+
+networks:
+  app_network:
+    driver: bridge
+
+secrets:
+  django_secret_key:
+    file: ../project-secrets/django_secret_key.txt
+
+  mysql_root_password:
+    file: ../project-secrets/mysql_root_password.txt
+
+  mysql_app_password:
+    file: ../project-secrets/mysql_app_password.txt

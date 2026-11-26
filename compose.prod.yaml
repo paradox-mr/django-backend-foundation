@@ -1,0 +1,15 @@
+
+services:
+  web:
+    build:
+      target: production
+
+    environment:
+      DJANGO_DEBUG: "False"
+
+    volumes: !override
+      - media_data:/app/media
+
+    read_only: true
+
+    restart: unless-stopped
